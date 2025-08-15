@@ -2,7 +2,7 @@
 
 class LungSegmenter {
   constructor() {
-    this.spaceUrl = "aliakrem/seg";
+    this.spaceUrl = "Bellahouell/lung_segmentation_api";
     this.gradioClient = null;
     this.currentImage = null;
     this.segmentationResults = null;
