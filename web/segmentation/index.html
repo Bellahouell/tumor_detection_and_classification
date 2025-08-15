@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Lung Segmentation - AI Diagnostics</title>
+        <link rel="stylesheet" href="../global/styles.css" />
+        <link rel="stylesheet" href="../global/drawer-navigation.css" />
+        <link rel="stylesheet" href="segmentation-styles.css" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+    </head>
+    <body>
+        <div class="app-container">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-content">
+                    <div class="logo">
+                        <div class="logo-icon">🫁</div>
+                        <h1 class="app-title">Lung Segmentation</h1>
+                    </div>
+                    <div class="header-info">
+                        <span class="model-info">
+                            4 Segments • Advanced Visualization
+                        </span>
+                        <!-- Emergency Navigation Links -->
+                        <div
+                            class="emergency-nav"
+                            style="margin-left: 20px; font-size: 14px"
+                        >
+                            <a
+                                href="../classification/index.html"
+                                style="color: #cccccc; margin-right: 10px"
+                                >Classification</a
+                            >
+                            <a
+                                href="../augmentation/index.html"
+                                style="color: #cccccc"
+                                >Augmentation</a
+                            >
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <div class="content-layout">
+                    <!-- Upload Section -->
+                    <section class="upload-section">
+                        <div class="panel upload-panel">
+                            <div class="panel-header">
+                                <h2 class="panel-title">Upload CT Scan</h2>
+                                <div class="panel-subtitle">
+                                    Supported formats: PNG, JPG, JPEG
+                                </div>
+                            </div>
+
+                            <div
+                                class="upload-area"
+                                id="uploadArea"
+                                tabindex="0"
+                                role="button"
+                                aria-label="Upload image area. Drop file here or click to browse"
+                                onclick="document.getElementById('imageInput').click()"
+                            >
+                                <div class="upload-content">
+                                    <div class="upload-icon" aria-hidden="true">
+                                        📁
+                                    </div>
+                                    <div class="upload-text">
+                                        <div class="upload-primary">
+                                            Drop your CT scan image here
+                                        </div>
+                                        <div class="upload-secondary">
+                                            or
+                                            <button
+                                                class="browse-text"
+                                                type="button"
+                                                id="browseButton"
+                                                onclick="document.getElementById('imageInput').click(); event.stopPropagation();"
+                                            >
+                                                browse files
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <input
+                                    type="file"
+                                    id="imageInput"
+                                    accept="image/*"
+                                    class="file-input"
+                                    aria-label="Choose image file"
+                                    onchange="if(this.files.length) document.getElementById('previewImg').src = window.URL.createObjectURL(this.files[0])"
+                                />
+                            </div>
+
+                            <!-- Image Preview -->
+                            <div
+                                class="image-preview"
+                                id="imagePreview"
+                                style="display: none"
+                            >
+                                <div class="preview-header">
+                                    <span class="preview-title">
+                                        Selected Image
+                                    </span>
+                                    <button
+                                        class="btn-secondary btn-small"
+                                        id="clearImage"
+                                    >
+                                        Clear
+                                    </button>
+                                </div>
+                                <div class="preview-container">
+                                    <img
+                                        id="previewImg"
+                                        alt="Selected CT scan preview"
+                                    />
+                                </div>
+                                <div class="image-info" id="imageInfo"></div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="action-buttons">
+                                <button
+                                    class="btn-primary"
+                                    id="segmentBtn"
+                                    disabled
+                                    aria-label="Segment uploaded image"
+                                >
+                                    <span class="btn-icon" aria-hidden="true"
+                                        >✂️</span
+                                    >
+                                    Segment Image
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Results Section -->
+                    <section class="results-section">
+                        <div class="panel results-panel">
+                            <div class="panel-header">
+                                <h2 class="panel-title">
+                                    Segmentation Results
+                                </h2>
+                                <div
+                                    class="status-indicator"
+                                    id="statusIndicator"
+                                >
+                                    <div class="status-dot"></div>
+                                    <span class="status-text">Ready</span>
+                                </div>
+                            </div>
+
+                            <!-- Loading State -->
+                            <div
+                                class="loading-state"
+                                id="loadingState"
+                                style="display: none"
+                            >
+                                <div class="loading-spinner"></div>
+                                <div class="loading-text">
+                                    Processing your CT scan...
+                                </div>
+                            </div>
+
+                            <!-- Results Content -->
+                            <div
+                                class="results-content"
+                                id="resultsContent"
+                                style="display: none"
+                            >
+                                <!-- Segmentation Grid -->
+                                <div
+                                    class="segmentation-grid"
+                                    id="segmentationGrid"
+                                >
+                                    <!-- Original Image -->
+                                    <div class="segment-item">
+                                        <div class="segment-header">
+                                            <h3 class="segment-title">
+                                                Original Image
+                                            </h3>
+                                            <button
+                                                class="download-btn"
+                                                data-type="original"
+                                            >
+                                                <span>⬇</span>
+                                            </button>
+                                        </div>
+                                        <div class="segment-image-container">
+                                            <img
+                                                id="originalImage"
+                                                alt="Original CT scan"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <!-- Combined Segments -->
+                                    <div class="segment-item">
+                                        <div class="segment-header">
+                                            <h3 class="segment-title">
+                                                All Segments Combined
+                                            </h3>
+                                            <button
+                                                class="download-btn"
+                                                data-type="combined"
+                                            >
+                                                <span>⬇</span>
+                                            </button>
+                                        </div>
+                                        <div class="segment-image-container">
+                                            <img
+                                                id="combinedImage"
+                                                alt="All segments combined"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <!-- Left Lung -->
+                                    <div class="segment-item">
+                                        <div class="segment-header">
+                                            <h3 class="segment-title">
+                                                Left Lung
+                                            </h3>
+                                            <button
+                                                class="download-btn"
+                                                data-type="left-lung"
+                                            >
+                                                <span>⬇</span>
+                                            </button>
+                                        </div>
+                                        <div class="segment-image-container">
+                                            <img
+                                                id="leftLungImage"
+                                                alt="Left lung segment"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <!-- Dark Regions -->
+                                    <div class="segment-item">
+                                        <div class="segment-header">
+                                            <h3 class="segment-title">
+                                                Dark Regions
+                                            </h3>
+                                            <button
+                                                class="download-btn"
+                                                data-type="dark-regions"
+                                            >
+                                                <span>⬇</span>
+                                            </button>
+                                        </div>
+                                        <div class="segment-image-container">
+                                            <img
+                                                id="darkRegionsImage"
+                                                alt="Dark regions segment"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <!-- Mediastinum -->
+                                    <div class="segment-item">
+                                        <div class="segment-header">
+                                            <h3 class="segment-title">
+                                                Mediastinum
+                                            </h3>
+                                            <button
+                                                class="download-btn"
+                                                data-type="mediastinum"
+                                            >
+                                                <span>⬇</span>
+                                            </button>
+                                        </div>
+                                        <div class="segment-image-container">
+                                            <img
+                                                id="mediastinumImage"
+                                                alt="Mediastinum segment"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <!-- Right Lung -->
+                                    <div class="segment-item">
+                                        <div class="segment-header">
+                                            <h3 class="segment-title">
+                                                Right Lung
+                                            </h3>
+                                            <button
+                                                class="download-btn"
+                                                data-type="right-lung"
+                                            >
+                                                <span>⬇</span>
+                                            </button>
+                                        </div>
+                                        <div class="segment-image-container">
+                                            <img
+                                                id="rightLungImage"
+                                                alt="Right lung segment"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Download All Button -->
+                                <div class="download-all-container">
+                                    <button
+                                        class="btn-primary"
+                                        id="downloadAllBtn"
+                                    >
+                                        <span class="btn-icon">📦</span>
+                                        Download All Segments
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Empty State -->
+                            <div class="empty-state" id="emptyState">
+                                <div class="empty-icon">✂️</div>
+                                <div class="empty-title">
+                                    No Segmentation Yet
+                                </div>
+                                <div class="empty-subtitle">
+                                    Upload a CT scan image to see segmentation
+                                    results
+                                </div>
+                            </div>
+
+                            <!-- Error Container -->
+                            <div class="error-container" style="display: none">
+                                <div class="panel-header">
+                                    <h3 class="panel-title">
+                                        Error Information
+                                    </h3>
+                                </div>
+                                <div class="error-content">
+                                    <!-- Error messages will be displayed here -->
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div class="footer-content">
+                    <div class="footer-info">
+                        <span> For research purposes only </span>
+                    </div>
+                    <div class="footer-actions">
+                        <button class="btn-text" id="aboutBtn">About</button>
+                        <button class="btn-text" id="helpBtn">Help</button>
+                    </div>
+                </div>
+            </footer>
+        </div>
+
+        <!-- Modal for About/Help -->
+        <div class="modal" id="modal" style="display: none">
+            <div class="modal-backdrop" id="modalBackdrop"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" id="modalTitle">About</h3>
+                    <button class="modal-close" id="modalClose">×</button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    <!-- Modal content will be inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Image Modal for Fullscreen View -->
+        <div class="image-modal" id="imageModal" style="display: none">
+            <div class="image-modal-content">
+                <button class="image-modal-close" id="imageModalClose">
+                    ×
+                </button>
+                <img id="imageModalImg" src="" alt="" />
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script type="module">
+            import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
+            window.GradioClient = Client;
+        </script>
+        <script src="../global/drawer-navigation.js"></script>
+        <script src="segmentation-script.js"></script>
+
+        <!-- Fallback navigation in case drawer navigation fails -->
+        <script>
+            // Wait for DOM to be fully loaded
+            document.addEventListener("DOMContentLoaded", function () {
+                // Check if drawer navigation initialized correctly after a delay
+                setTimeout(function () {
+                    const drawerNav = document.querySelector(".drawer");
+                    if (!drawerNav || !window.drawerNavigation) {
+                        console.warn(
+                            "Drawer navigation not initialized, adding fallback links",
+                        );
+
+                        // Add fallback navigation
+                        const header = document.querySelector(".header-info");
+                        if (header) {
+                            const fallbackNav = document.createElement("div");
+                            fallbackNav.className = "fallback-navigation";
+                            fallbackNav.innerHTML = `
+                                <div style="margin-left: 15px; display: flex; gap: 15px;">
+                                    <a href="../classification/index.html" style="color: #cccccc; text-decoration: underline;">Classification</a>
+                                    <a href="../augmentation/index.html" style="color: #cccccc; text-decoration: underline;">Augmentation</a>
+                                </div>
+                            `;
+                            header.appendChild(fallbackNav);
+                        }
+                    }
+                }, 1000);
+            });
+        </script>
+    </body>
+</html>
